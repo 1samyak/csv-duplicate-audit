@@ -1,12 +1,29 @@
 # CSV Duplicate Audit
 
-Find duplicate records by one or more exact-value key columns, without modifying the source.
+Identify which physical CSV lines share a composite key, without printing those values or modifying the input. A handy check before adding a unique database constraint or deduplicating an export.
 
-```
+```sh
+printf 'region,user_id
+west,u1
+west,u1
+east,u1
+west,
+' > people.csv
 python duplicate_audit.py people.csv --key region --key user_id
+```
+
+The result has four records, one duplicate group at lines 2 and 3, one redundant duplicate row, and a missing-key entry at line 5. Both parts of the key must match, so east/u1 is not part of the duplicate.
+
+## Rules
+
+The --key argument can be repeated, with unique names from the CSV header. Keys are case-sensitive strings trimmed at both ends. Blank components count as missing rather than grouping together. Duplicate or missing key columns and ragged rows fail. Each reported line number is the physical line at the end of that CSV record, which matters for quoted multiline records.
+
+groups contains all duplicate-group line lists in discovery order; duplicate_rows counts copies beyond the first. The tool does not delete rows, attempt approximate matching or compare non-key fields. Memory grows with the number of keys and row indices. Line-number reports can still be sensitive, even without values.
+
+A valid report exits 0 regardless of duplicates; invalid or unreadable input exits 2.
+
+```sh
 python -m unittest -v
 ```
 
-Output is JSON: records scanned, duplicate group/row counts and physical line numbers for every group in discovery order. Values themselves are not printed. Blank key components are treated as missing and reported separately rather than grouped. Leading/trailing spaces are trimmed, comparisons are case sensitive. Memory scales with number of rows and keys.
-
-Python 3.10+; standard library only. MIT licensed.
+Python 3.10+ with no third-party packages. MIT licensed.
