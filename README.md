@@ -3,12 +3,7 @@
 Identify which physical CSV lines share a composite key, without printing those values or modifying the input. A handy check before adding a unique database constraint or deduplicating an export.
 
 ```sh
-printf 'region,user_id
-west,u1
-west,u1
-east,u1
-west,
-' > people.csv
+printf 'region,user_id\nwest,u1\nwest,u1\neast,u1\nwest,\n' > people.csv
 python duplicate_audit.py people.csv --key region --key user_id
 ```
 
